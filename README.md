@@ -105,7 +105,7 @@ The default emojis used are 🪦 (death shroud) and 🗳️ (vote token). To cha
 
 †`(ST) add/remove players`: to add a player, select them and the seat they should be added *after* (ex. if you want them in seat 8, select seat 7). To remove a player, don't select a seat number. *(This is meant for substituting players or Travellers - players should normally join on their own using `Join/Leave Game`)*
 
-†`(ST) set reminder`: set a reminder to ping the game role at hourly intervals. To send the message "The game ends in 2 hours!" for a 24-hour game day, set "Total time" to 24 and "Remind players that ..." to 2. Resubmit this for each reminder (4 hours left, 6 hours left ...). Use the dropdown menu in the response to send a copy of this reminder to your kibitz channel.
+†`(ST) set reminder`: set a reminder to ping the game role at hourly intervals. Total time is how long until the end of the timer. Use the buttons that appear to choose when the bot pings players. 
 
 †`(ST) send to threads`: sends the given message to all ST threads. Markdown supported. 
 
