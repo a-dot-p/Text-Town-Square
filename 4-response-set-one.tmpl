@@ -145,16 +145,16 @@
 	Set status to {{$status}}
 {{else if eq $I "sendtoall"}}
 	{{$msg := index .Values 0}}
+    {{$ping := index .Values 1}}
 	{{$threads := (dbGet $gc "stthreads").Value}}
-	{{$embed := (cembed "author" (sdict
-		"icon_url" (.User.AvatarURL "256")
-		"name" .Member.Nick)
-		"color" 13870849
-		"description" $msg)}}
-	{{$m := complexMessage "embed" $embed}}
+    {{$pic := .User.AvatarURL "256"}}
+    {{$name := .Member.Nick}}
 	{{range $players, $tID := $threads}}
 		{{openThread (toInt64 $tID)}}
-		{{sendMessage $tID $m}}
+        {{$content := ""}}
+       	{{if $ping}} {{$content = printf "<@%s>" $players}} {{end}}
+        {{sendMessage $tID (complexMessage "content" $content "embed" (cembed "author" (sdict "name" $name
+		"icon_url" $pic) "description" $msg "color" 13870849))}}
 	{{end}}
 	Sent message to all ST threads. {{return}}
 {{else if eq $I "addremove"}}
@@ -188,7 +188,7 @@
 		{{$current := index $pl 1}}
 		{{$name := index $pl 2}}
 		{{$name = reReplace $r $name ``}}
-		{{$name = reReplace `\s` $name ``}}
+		{{$name = reReplace `^\s+` $name ``}}
 		{{$tsid := str (index $pl 3)}}
 		{{if eq $j $seat}} {{/* ADDING */}}
 			{{if reFind $u $current}} This user is already added. {{return}} {{end}}
