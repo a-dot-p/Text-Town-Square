@@ -12,21 +12,32 @@
 	{{end}}
 	{{$op = toInt64 (index .Values 0)}}
 	{{$TSmsg = .Message}}
-{{else if .StrippedID}} {{/* BUTTONS */}}
-	{{if reFind `\d+` .StrippedID}} {{/* cancel reminder*/}}
-		{{$ccid := $roles.Get "ccid"}}
-		{{cancelScheduledUniqueCC $ccid .StrippedID}}
-		{{ephemeralResponse}} Canceled.
-		{{return}}
-	{{else if eq .StrippedID "rem"}}
-		{{$ti := ctextInput "custom_id" "setreminder" "style" 1 "required" true "placeholder" "e.g. 12"}}
-		{{$ti2 := ctextInput "custom_id" "setreminderMsg" "style" 1 "required" true "placeholder" "e.g. Noms & whispers close"}}
-		{{$ti3 := ctextInput "custom_id" "setremindertotal" "style" 1 "required" true "placeholder" "e.g. 24"}}
-		{{$l3 := clabel "label" "Remind players that ___ hours are left" "component" $ti "description" "please resubmit this per each reminder you want to go out"}}
-		{{$l1 := clabel "label" "Remind message" "component" $ti2}}	
-		{{$l2 := clabel "label" "Total time in hours" "component" $ti3}}	
-		{{$mb := modalBuilder "text2-setreminder" "Set Player Reminder" $l1 $l2 $l3 }}
-		{{sendModal $mb}} {{return}}
+{{else if ($s := .StrippedID)}} {{/* BUTTONS */}}
+	{{if hasPrefix $s "rem"}}
+    	{{$c := componentBuilder .Message}}
+        {{$text := (index ($c.Get "text") 0).Content}}
+        {{$msg :=  index (index (reFindAllSubmatches `: (.+)` $text) 0) 1}}
+    	{{$total := reFind `\d+` $text | toFloat}}
+    	{{$delay := reFind `\d+` $s | toFloat}}
+        {{if eq $delay (toFloat 999)}} {{$delay = $total}} 
+        {{else if gt $delay $total}} {{ephemeralResponse}} Delay is greater than duration. {{return}}
+        {{end}}
+        {{$delayS := sub $total $delay}}
+        {{$delayS = mult $delayS 3600}}
+		{{$futureTime := add currentTime.Unix (mult $total 3600)}}
+		{{$sendTime := printf "<t:%d:t>" (add currentTime.Unix $delayS)}}
+		{{$msg = printf "%s <t:%d:R>" $msg $futureTime}}
+		{{$pRole := $roles.pRole}}
+		{{$ccid := $roles.ccid}}
+		{{$data := sdict "msg" $msg "role" $pRole}}
+		{{$key := randInt 10000 100000}}
+		{{if eq (toInt64 $delayS) 0}} 	
+			{{execCC $ccid $gc $delayS $data}} 
+ 		{{else}}
+			{{scheduleUniqueCC $ccid $gc $delayS $key $data}} 
+		{{end}}
+        {{$c.Set .CustomID (cbutton "label" "✔" "style" "success" "disabled" true)}}
+        {{updateMessage $c}} {{return}}
 	{{else}}
 		{{$th := ((dbGet $gc "stthreads").Value).Get (str .User.ID)}} {{/* send PV */}}
 		{{$link := (getMessage nil .Message.Reference.MessageID).Link}}
@@ -81,7 +92,7 @@
 		{{$nv = index $nv 1}}
 		{{range $tSq}}
 			{{range $id, $name := .}}
-				{{if eq $name (trimSpace $nv)}}
+				{{if hasSuffix (trimSpace $nv) $name}}
 					{{$msg = $msg.Append (printf "<@%s>" $id)}}
 				{{end}}
 			{{end}}
