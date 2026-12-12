@@ -148,28 +148,14 @@ Total: **{{$tot}}**
 	Done.
 {{else if eq $I "setreminder"}}
 	{{$msg := index .Values 0}}
-	{{$total := toFloat (index .Values 1)}}
-	{{$delay := toFloat (index .Values 2)}}
-	{{$delay = sub $total $delay}}
-	{{$delay = mult $delay 3600}}
-	{{$futureTime := add currentTime.Unix (mult $total 3600)}}
-	{{$sendTime := printf "<t:%d:t>" (add currentTime.Unix $delay)}}
-	{{$msg = printf "%s <t:%d:R>" $msg $futureTime}}
-	{{$pRole := $roles.Get "pRole"}}
-	{{$ccid := $roles.Get "ccid"}}
-	{{$data := sdict "hours" (index .Values 2) "msg" $msg "role" $pRole}}
-	{{$key := randInt 10000 100000}}
-	{{if eq (toInt64 $delay) 0}} 	
-		{{execCC $ccid $cd $delay $data}} 
- 	{{else}}
-		{{scheduleUniqueCC $ccid $cd $delay $key $data}} 
-	{{end}}
-	{{$menu := cmenu "type" "channel" "custom_id" "textButtons-r"}}	
-	{{$b2 := cbutton "custom_id" (printf "text2Buttons%d" $key) "label" "Cancel Reminder" "style" "danger"}}
-	{{$b1 := cbutton "custom_id" "text2Buttonsrem" "label" "Set Another Reminder" "style" "primary"}}
-	{{$c := printf "Set the following reminder: **%s**\n(goes out at %s)\n\n*Send a copy to kibitz below:*" $msg $sendTime}}
-	{{$rsp := complexMessage "content" $c "menus" $menu "buttons" (cslice $b1 $b2)}}
-	{{sendResponse nil $rsp}}
+    {{$dur := index .Values 1}}    
+    {{$btns := cslice}}
+    {{$s := cslice 0 1 2 3 4 6 8 10 12 18 20 24}}
+    {{range $s}}
+    	{{$b := cbutton "custom_id" (printf "text2Buttonsrem%d" .) "label" (printf "%d hours left" .) "style" "secondary"}}
+        {{$btns = $btns.Append $b}}
+    {{end}}
+	{{sendResponse nil (componentBuilder "text" (printf "Message: %s\nDuration: %s\n\nSelect when to ping players" $msg $dur) "interactive_components" $btns)}}
 {{else if eq $I "sendchars"}}
 	{{$chars := index .Values 0}}
 	{{$chars = cslice.AppendSlice (split $chars "\n")}}
