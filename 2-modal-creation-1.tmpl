@@ -69,18 +69,18 @@
 	{{$mb := modalBuilder "text2-kibitz" "Add/Remove Kibitz" $l1 $l2}}
 	{{sendModal $mb}}
 {{else if eq $op 7}} {{/* SET REMINDER */}}
-	{{$ti := ctextInput "custom_id" "setreminder" "style" 1 "required" true "placeholder" "e.g. 12"}}
-	{{$ti2 := ctextInput "custom_id" "setreminderMsg" "style" 1 "required" true "placeholder" "e.g. Noms & whispers close"}}
-	{{$ti3 := ctextInput "custom_id" "setremindertotal" "style" 1 "required" true "placeholder" "e.g. 24"}}
-	{{$l3 := clabel "label" "Remind players that ___ hours are left" "component" $ti "description" "please resubmit this per each reminder you want to go out"}}
-	{{$l1 := clabel "label" "Remind message" "component" $ti2}}	
-	{{$l2 := clabel "label" "Total time in hours" "component" $ti3}}	
-	{{$mb := modalBuilder "text2-setreminder" "Set Player Reminder" $l1 $l2 $l3 }}
+	{{$ti := ctextInput "custom_id" "srm" "style" 1 "required" true "placeholder" "e.g. Noms & whispers close"}}
+	{{$ti2 := ctextInput "custom_id" "srt" "style" 1 "required" true "placeholder" "e.g. 24"}}	
+    {{$l := clabel "label" "Remind message" "component" $ti}}
+    {{$l2 := clabel "label" "Total duration (hours)" "component" $ti2}}	
+	{{$mb := modalBuilder "text2-setreminder" "Set Player Reminder" $l $l2}}
 	{{sendModal $mb}}
 {{else if eq $op 8}} {{/* SEND TO THREADS */}}
-	{{$ti := ctextInput "custom_id" "sendtoall" "style" 2 "required" true "placholder" "Markdown supported"}}
+	{{$cb := ccheckbox "custom_id" "ping"}}
+	{{$ti := ctextInput "custom_id" "sendtoall" "placeholder" "Markdown supported" "style" 2 "required" true }}
 	{{$l := clabel "label" "Message to send" "component" $ti}}
-	{{$mb := modalBuilder "text-sendtoall" "Send to ST Threads" $l}}
+    {{$l2 := clabel "label" "Ping player?" "component" $cb}}
+	{{$mb := modalBuilder "text-sendtoall" "Send to ST Threads" $l $l2}}
 	{{sendModal $mb}}
 {{else if eq $op 9}} {{/* START GAME */}}
 	{{$cb := ccheckbox "custom_id" "starttextgame"}}
