@@ -47,19 +47,32 @@
    	"thumbnail" (sdict
 	"url" $img))}}
 {{$opts := (cslice 
-	(sdict "label" "Join/Leave Game" "value" "4" "description" "join the above game, or leave if in")
-   	(sdict "label" "Whisper" "value" "2" "description" "create a private whisper thread")
-   	(sdict "label" "Nominate" "value" "1" "description" "nominate a player for execution")
-   	(sdict "label" "Set Status" "value" "3" "description" "mark yourself as dead and remove vote token")
-	(sdict "label" "Get JSON" "value" "15" "description" "get game state json for clocktower.live")            
- 	(sdict "label" "(ST) start game!" "value" "9" "description" "start the game with current count")
-   	(sdict "label" "(ST) start game day" "value" "5" "description" "create nom thread and edit channel name")
-   	(sdict "label" "(ST) manage roles" "value" "6" "description" "change who is in kib and/or co-sts")
-    (sdict "label" "(ST) add/remove players" "value" "16" "description" "add or remove players, including Travellers")
-   	(sdict "label" "(ST) set reminder" "value" "7" "description" "set reminders for end of day")
-   	(sdict "label" "(ST) send to threads" "value" "8" "description" "send a message to all ST threads")
-    (sdict "label" "(ST) send characters" "value" "14" "description" "assign characters randomly")
-    (sdict "label" "(ST) end game" "value" "13" "description" "ends this game (can't be undone)")
+	(sdict "label" "Join/Leave Game" "value" "4" "description" "join the above game, or leave if in"
+    "emoji" (sdict "id" "1582778543220334762"))
+   	(sdict "label" "Whisper" "value" "2" "description" "create a private whisper thread"
+    "emoji" (sdict "id" "1582778980577054880"))
+   	(sdict "label" "Nominate" "value" "1" "description" "nominate a player for execution"
+     "emoji" (sdict "id" "1582779912362786858"))
+   	(sdict "label" "Set Status" "value" "3" "description" "mark yourself as dead and remove vote token"
+     "emoji" (sdict "id" "1582783383027851456"))
+	(sdict "label" "Get JSON" "value" "15" "description" "get game state json for clocktower.live"
+     "emoji" (sdict "id" "1582798130468888667"))            
+ 	(sdict "label" "(ST) start game!" "value" "9" "description" "start the game with current count"
+     "emoji" (sdict "id" "1582786528709447690"))
+   	(sdict "label" "(ST) start game day" "value" "5" "description" "create nom thread and edit channel name"
+     "emoji" (sdict "id" "1582786960160981022"))
+   	(sdict "label" "(ST) manage roles" "value" "6" "description" "change who is in kib and/or co-sts"
+     "emoji" (sdict "id" "1582787765957955665"))
+    (sdict "label" "(ST) add/remove players" "value" "16" "description" "add or remove players, including Travellers"
+     "emoji" (sdict "id" "1582788362660618240"))
+   	(sdict "label" "(ST) set reminder" "value" "7" "description" "set reminders for end of day"
+     "emoji" (sdict "id" "1582789309902364883"))
+   	(sdict "label" "(ST) send to threads" "value" "8" "description" "send a message to all ST threads"
+     "emoji" (sdict "id" "1582789984182865940"))
+    (sdict "label" "(ST) send characters" "value" "14" "description" "assign characters randomly"
+     "emoji" (sdict "id" "1582792895088295938"))
+    (sdict "label" "(ST) end game" "value" "13" "description" "ends this game (can't be undone)"
+     "emoji" (sdict "id" "1582786394001121404"))
    	)}}
  
 {{$menu := cmenu "type" "text" "placeholder" "Choose an action" "options" $opts "custom_id" "textButtons" "min_values" 0}}
