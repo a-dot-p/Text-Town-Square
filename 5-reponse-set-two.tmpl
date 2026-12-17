@@ -1,21 +1,21 @@
 {{$I := .StrippedID}}
-{{$cd := .Channel.ID}}
+{{$gc := .Channel.ID}}
 {{if .Channel.IsThread}} 
-	{{$cd = .Channel.ParentID}} 
+	{{$gc = .Channel.ParentID}} 
 {{end}}
-{{$roles := (dbGet $cd "roleInfo").Value}}
+{{$roles := (dbGet $gc "roleInfo").Value}}
 {{$emoji := (dbGet 7 "ttsEmoji").Value}}
 {{$sh := "🪦"}} {{$vt := "🗳️"}}
-{{if $emoji}} {{$sh = $emoji.Get "shroud"}} {{$vt = $emoji.Get "voteToken"}} {{end}}
+{{if $emoji}} {{$sh = $emoji.shroud}} {{$vt = $emoji.voteToken}} {{end}}
 {{if eq $I "vote"}}
-	{{$embed := index .Interaction.Message.Embeds 0}}
+	{{$embed := index .Message.Embeds 0}}
 	{{$sdict := structToSdict $embed}}
 	{{$desc := $sdict.Description}}
 	{{$content := .Message.Content}}
 	{{$vote := index .Values 0}}
 	{{$p := index .Values 1}}
 	{{$uid := str .User.ID}}
-	{{$name := (dbGet $cd "townSq").Value}}
+	{{$name := (dbGet $gc "townSq").Value}}
 	{{range $x := $name}}
 		{{if $x.Get $uid}} 
 			{{$name = $x.Get $uid}}
@@ -26,23 +26,23 @@
 		{{$desc = reReplace (printf "%s\n.*" (reQuoteMeta $name) ) $desc (printf "%s\n*%s*" $name $vote)}}
 		{{$sdict.Set "description" $desc}}
 		{{$msg := complexMessageEdit "embed" $sdict "content" $content}}
-		{{editMessage nil .Interaction.Message.ID $msg}}
-		{{$vh := (dbGet $cd "vhist").Value}}
+		{{editMessage nil .Message.ID $msg}}
+		{{$vh := (dbGet $gc "vhist").Value}}
 		{{$vhMsg := (printf "**%s** voted `%s`\non %s" .User.Username $vote .Message.Link)}}
 		{{if not $vh}}
-			{{$vh = createThread $cd nil "Vote History"}}
+			{{$vh = createThread $gc nil "Vote History"}}
 			{{$vh = $vh.ID}}
-			{{dbSet $cd "vhist" (str $vh)}}
-			{{sendMessageNoEscape $vh (mentionRole ($roles.Get "pRole"))}}
+			{{dbSet $gc "vhist" (str $vh)}}
+			{{sendMessageNoEscape $vh (mentionRole $roles.pRole)}}
 		{{end}}
 		{{sendMessage $vh $vhMsg}} 
 	{{else}}
-		{{$db := dbGet $cd .Interaction.Message.ID}}
+		{{$db := dbGet $gc .Message.ID}}
 		{{$val := sdict}}
 		{{if $db}} {{$val = $db.Value}} {{end}}
 		{{$val.Set .Member.Nick $vote}}
-		{{dbSet $cd .Interaction.Message.ID $val}}
-		{{$btn := cbutton "label" "Send to ST Thread" "custom_id" "textButtons-pv" "style" "success"}}
+		{{dbSet $gc .Message.ID $val}}
+		{{$btn := cbutton "label" "Send to ST Thread" "custom_id" "text2Buttons-pv" "style" "success"}}
 		{{$ct := (printf "**%s\nYour private vote:**\n%s" .User.Mention $vote)}} 
         {{$resp := complexMessage "content" $ct "buttons" $btn}}
         {{sendResponse nil $resp}}
@@ -61,10 +61,10 @@
 		{{$content = reReplace `(?s)Defense:.*` $content (printf "Defense:** %s" (index .Values 0)) }}	
 	{{else}} You are not the nominator or nominee. {{return}} {{end}}
  	{{$message := complexMessageEdit "content" $content}}
-	{{editMessage nil .Interaction.Message.ID $message}}
+	{{editMessage nil .Message.ID $message}}
 	Nomination updated.
 {{else if eq $I "countvotes"}}
-	{{$embed := index .Interaction.Message.Embeds 0}}
+	{{$embed := index .Message.Embeds 0}}
 	{{$sdict := structToSdict $embed}}
 	{{$desc := $sdict.Description}}
 	{{$result := index .Values 0}}
@@ -94,20 +94,20 @@
 	Succesfully counted votes.
 Total: **{{$tot}}**
 {{else if eq $I "endgame"}}
-	{{$embed := index .Interaction.Message.Embeds 0}}
+	{{$embed := index .Message.Embeds 0}}
 	{{$sdict := structToSdict $embed}}
 	{{$desc := $sdict.Description}}
 	{{if not (eq (index .Values 0) "CONFIRM")}}
 		Did not type CONFIRM correctly.
 	{{return}}
 	{{end}}
-	{{$pRole := $roles.Get "pRole"}}
+	{{$pRole := $roles.pRole}}
 	{{$names := cslice.AppendSlice (reFindAll `<@\d+>` $desc)}}
 	{{range $names}}
 		{{takeRole . $pRole}}
 	{{end}}
-	{{removeRole ($roles.Get "stRole")}}
-	{{$x := dbDelMultiple (sdict "userID" .Interaction.ChannelID) 100 0}}
+	{{removeRole ($roles.stRole)}}
+	{{$x := dbDelMultiple (sdict "userID" $gc) 100 0}}
 	Ended the text game & deleted all data. Contact a mod/admin to start a new one.
 {{else if eq $I "whisper"}}
 	{{$us := index .Values 0}}
@@ -119,7 +119,7 @@ Total: **{{$tot}}**
 		{{end}}
 		{{$name = joinStr " + " $name .Member.Nick}}
 	{{end}}
-	{{$thread := createThread nil nil $name true 10080 true}}
+	{{$thread := createThread $gc nil $name true 10080 true}}
 	{{range $us}}
    		{{addThreadMember $thread.ID .}}
 	{{end}}
@@ -128,8 +128,8 @@ Total: **{{$tot}}**
 {{else if eq $I "kibitz"}}
 	{{$kibs := index .Values 0}} 
 	{{$cost := index .Values 1}}
-	{{$kibRole := $roles.Get "kibRole"}}
-	{{$str := $roles.Get "stRole"}}
+	{{$kibRole := $roles.kibRole}}
+	{{$str := $roles.stRole}}
 	{{range $kibs}}
   		{{if targetHasRole . $kibRole}}
       		{{takeRole . $kibRole}}
@@ -162,8 +162,8 @@ Total: **{{$tot}}**
 	{{$chars = shuffle $chars}}
 	{{$sp := index .Values 1}}
 	{{$channel := index (index .Values 2) 0}} 
-	{{$townSq := (dbGet $cd "townSq").Value}}
-	{{$threads := (dbGet $cd "stthreads").Value}}
+	{{$townSq := (dbGet $gc "townSq").Value}}
+	{{$threads := (dbGet $gc "stthreads").Value}}
 	{{if not (eq (len $threads) (len $chars))}} Character count does not match player count. {{return}} {{end}}
 	{{$i := 0}}
 	{{$list := cslice}}
@@ -179,6 +179,7 @@ Total: **{{$tot}}**
 		{{$cont := componentBuilder}}
 		{{$b.Add "section" $sec}}
 		{{$cont.Add "container" (sdict "components" $b)}}
+        {{openThread (toInt64 $id)}}
 		{{sendMessage $id $cont}}
 		{{range $j, $t := $townSq}}
 			{{if $t.Get $uid}}
@@ -198,7 +199,7 @@ Total: **{{$tot}}**
 	{{$sdict := structToSdict $embed}}
 	{{$desc := $sdict.Description}}
 	{{$kib := index (index .Values 0) 0}} 
-	{{$privateVotes := dbGet $cd .Message.ID}} 
+	{{$privateVotes := dbGet $gc .Message.ID}} 
 	{{$pv := "-# no private votes found for this nomination"}}
 	{{$fmt := "**Formatting**\n`1` = yes\n`0` = no\n`any number` = that amount of votes \n`-` = leave as-is\n`?` = secret vote\n\nEx. 1;1;0;-;-\n*counts first two as yes, the third as no, leaves the rest as-is currently*"}}
 	{{if $privateVotes}}
