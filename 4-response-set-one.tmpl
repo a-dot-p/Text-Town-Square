@@ -6,8 +6,8 @@
 {{$roles := (dbGet $gc "roleInfo").Value}}
 {{$emoji := (dbGet 7 "ttsEmoji").Value}}
 {{$sh := "🪦"}} {{$vt := "🗳️"}}
-{{if $emoji}} {{$sh = $emoji.Get "shroud"}} {{$vt = $emoji.Get "voteToken"}} {{end}}
-{{$TSmsg := getMessage $gc ($roles.Get "mid")}}
+{{if $emoji}} {{$sh = $emoji.shroud}} {{$vt = $emoji.voteToken}} {{end}}
+{{$TSmsg := getMessage $gc ($roles.mid)}}
 {{$embed := index $TSmsg.Embeds 0}}
 {{$sdict := structToSdict $embed}}
 {{$desc := $sdict.Description}}
@@ -19,7 +19,7 @@
 	{{end}}
 	{{$st := (index $sdict.Fields 1).Value}} 
 	{{$threads := (dbGet $gc "stthreads").Value}}
-	{{$playerRole := $roles.Get "pRole"}}
+	{{$playerRole := $roles.pRole}}
 	{{$kib := $roles.kibRole}}
 	{{$seat := index (index .Values 0) 0}}
 	{{$nick := index .Values 1}}
@@ -51,7 +51,7 @@
 		Joined the game.
 	{{end}}
 {{else if eq $I "start"}}
-	{{if not ($sdict.Get "Fields")}} 
+	{{if not ($sdict.Fields)}} 
 	The game has already started! {{return}} {{end}}
 	{{$players := cslice.AppendSlice (reFindAllSubmatches `\*\s(.+)\s<@(\d+)>` $desc)}}
 	{{$desc = " "}}
@@ -62,8 +62,7 @@
 		{{$nick := index $x 1}}
 		{{$current := print "**" $j ")** " $nick " <@" $id ">"}}
 		{{$desc = joinStr "\n\n" $desc $current}}
-		{{$info := sdict $id $nick}}
-		{{$townSq = $townSq.Append $info}} 
+		{{$townSq = $townSq.Append (sdict $id $nick)}} 
 	{{end}}
 	{{$desc = reReplace `(\n\n)$` $desc ``}}
 	{{$sdict.Del "Fields"}}
@@ -82,12 +81,9 @@
     {{return}} {{end}}
     {{$nomineeID := index (index .Values 0) 0}}
     {{$accu := index .Values 1}}
-    {{$players := (dbGet $gc "townSq").Value}}
-    {{$numPlayers := len $players}} 
     {{$nomineeURL := (getMember $nomineeID).User.AvatarURL "64"}}
     {{$textRole := $roles.Get "pRole"}}	
     {{$tsNames := cslice.AppendSlice (reFindAllSubmatches `\*\s(.+)<@(\d+)` $desc)}}
-    {{$startIndex := 0}}
     {{$s1 := cslice}} {{$s2 := cslice}}
     {{$uid := str .User.ID}}
     {{$found := false}}
@@ -106,11 +102,16 @@
     {{$votes = joinStr "\n...\n\n" $votes}}
     {{$votes = joinStr "\n" $votes "..."}}
     {{$opts := (cslice 
-        (sdict "label" "Vote" "value" "10" "description" "vote for this nomination, including privately")
-        (sdict "label" "Edit Nomination" "value" "11" "description" "add a defense or edit accusation")
-        (sdict "label" "(ST) see votes" "value" "17" "description" "see all votes (including private)")
-        (sdict "label" "(ST) ping non-voters" "value" "18" "description" "ping players who haven't voted")
-        (sdict "label" "(ST) count votes" "value" "12" "description" "count votes & finalize nomination"))}}
+        (sdict "label" "Vote" "value" "10" "description" "vote for this nomination, including privately"
+          "emoji" (sdict "id" "1582792258648932503"))
+        (sdict "label" "Edit Nomination" "value" "11" "description" "add a defense or edit accusation"
+          "emoji" (sdict "id" "1582793480877506561"))
+        (sdict "label" "(ST) see votes" "value" "17" "description" "see all votes (including private)"
+          "emoji" (sdict "id" "1582793963251961856"))
+        (sdict "label" "(ST) ping non-voters" "value" "18" "description" "ping players who haven't voted"
+          "emoji" (sdict "id" "1582796788665155714"))
+        (sdict "label" "(ST) count votes" "value" "12" "description" "count votes & finalize nomination"
+          "emoji" (sdict "id" "1582794917879611412")))}}
     {{$menu := cmenu "type" "text" "placeholder" "Choose an action" "options" $opts "custom_id" "text2Buttons" "min_values" 0 }}
     {{$embed := (cembed "title" "Votes" "description" $votes "color" 13870849 "author" (sdict "icon_url" (.User.AvatarURL "256") "name" .Member.Nick)
         "thumbnail" (sdict "url" $nomineeURL))}}
@@ -118,7 +119,7 @@
     "content" (printf "<@&%s>\n<@%s> nominates <@%s>!\n\n**Accusation:** %s\n\n**Defense:** ..." $textRole $uid $nomineeID $accu) "menus" $menu "embed" $embed)}}
     Nomination made in thread. {{return}}
 {{else if eq $I "status"}}
-	{{$strole := $roles.Get "stRole"}}
+	{{$strole := $roles.stRole}}
 	{{$target := index .Values 0}} 
 	{{$user := .User.Mention}}
 	{{if and ($target) (hasRole $strole)}}
@@ -163,7 +164,7 @@
     	You cannot add or remove players during recruiting. Select start then try again. {{return}}
 	{{end}}
 	{{$threads := (dbGet $gc "stthreads").Value}}
-	{{$pR := $roles.Get "pRole"}}
+	{{$pR := $roles.pRole}}
 	{{$newTS := cslice}} {{$uid := str .User.ID}}
 	{{$u := index (index .Values 0) 0}}
 	{{$m := getMember $u}} {{$nick := ""}}
