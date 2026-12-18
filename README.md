@@ -115,6 +115,11 @@ Use the menu option or `/text set-reminder`. Enter the reminder message ("Noms a
     * `?`: displays a `?` as the player's vote for use with characters like Organ Grinder.
 * `(ST) ping non-voters` pings all players who haven't publicly voted.
 
+**Travellers and Substitutions**
+
+To add travellers and/or substitute players, use the `(ST) add/remove players` option from the dropdown menu. Enter the info as needed, after which the player will be removed or added from the game. 
+* only use this as needed and not during recruiting: players should join on their own using the join option.
+
 ## Ending
 * the ST should select the end game option in the menu once the game is complete. This removes all players' roles and the ST roles and deletes stored data.
 * re-run `/starttextgame` to run again!
