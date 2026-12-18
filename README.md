@@ -76,52 +76,71 @@ V. After the game is over, the ST should select the `(ST) end game` option to re
 The default emojis used are 🪦 (death shroud) and 🗳️ (vote token). To change this, fill out the emoji options in the `/starttextgame` command. You only need to do this **ONCE**, after which it will remember for all future games.
 
 ***
-# Full Guide
-## Players
-### Town Square
-`Join/Leave Game`: lets members join a seat and add a game nickname. To leave, use the same seat number and leave the name field blank. To change seats, leave and rejoin. A Storyteller thread is created for night actions (& deleted if the player leaves). 
+# How to Use
 
-†`Whisper`: creates a private thread with the selected user for game day private chats. 
+## Setup
+### Run the `/starttextgame` command
+Options Explanation
+* `game-channel`: this is the main channel where the text game takes place and all subthreads are created.
+* `st-role`, `player-role`, `kibitz-role`: respective Discord roles for the Storyteller, players, and spectators. These should be unique for this game, if you have multiple games running at once
+* `storyteller`, `script-name`: the Storyteller & the name of the script being run
+* `player-count`: the desired player count, which can be adjusted later if needed.
+* `shroud-emoji`, `vote-token-emoji`: enter an emoji (custom emojis allowed) to replace the default shroud (🪦) and vote token (🗳️) emojis. **You only need to enter this once** after which it is stored for all future games.
 
-†`Nominate`: creates a nomination in the nomination thread (must be made by the ST first) and adds the given accusation. Use the action menu below the nomination for voting.
+### Recruit players
+* players join the game by selecting the `Join/Leave Game` option from the dropdown menu. The player gets the player role, and a Storyteller thread is created for all night actions.
+  * the order of seats is **in Grimoire order**
+  * the name entered will be your game nickname
+  * to leave, use the same option and enter the seat you are in
+* the Storyteller should select `(ST) start game!` when recruiting is over. Empty seats are automatically removed.
+  * players can't join on their own after this
+  * pressing start is **needed** to run further commands
 
-†`Set Status`: mark yourself as dead, and remove your vote token ("ghost vote"). The Storyteller can override your status if needed.
+### Sending characters
+You can optionally send characters with the bot. Select the `(ST) send characters` option from the dropdown menu and enter the characters as instructed.
+* characters are entered **per line**
+* use the official spelling to ensure the icon appears properly (ie. `Amnesiac` instead of `amne`)
+* select the spoiler checkbox to spoiler the character name and image.
 
-`Get JSON`: get a game state JSON of the players in order to use on clocktower.live. Does not include script. Only works after the ST select start.
+## Gameplay
+### Players
+* whispering: Use the dropdown menu or `/text whisper` to create a private whisper thread.
+* nominating: Use the dropdown menu or `/text nominate` to nominate a player. Enter an accusation that will be displayed on the nomination.
+    * voting: use the dropdown menu on a given nomination to vote. If you check the private option, the vote won't be displayed but stored for the ST to see. Use the button that appears to optionally send to your ST thread.
+    * editing accusation/defense: use `Edit Nomination` in the menu to update or add an accusation/defense. It automatically detects if you are the nominator or nominee.
 
-### Nominations
+* death status: Players can set themselves as dead and remove their vote token using the menu or `/text set-status`. The ST can override this as needed
+* JSON: the `Get JSON` option outputs a game state json for use in clocktower.live (does not load with the script, only player names).
 
-`Vote`: updates your vote statement in the nomination. Check the private vote option to hide your vote and not update the nomination. If you private vote, a button will appear for you to send it to your ST thread as a copy.
+### Storyteller
 
-`Edit Nomination`: lets the nominee add/update their defense statement, and the nominator update their acccusation. It will automatically detect who is who. 
+**Basics** 
+* use the menu option or `/text send-to-threads` to quickly message all ST threads and optionally ping the player
+* use the menu option or `/text start-game-day` to create the daily nom thread and optionally edit the game channel's name.
+* use the menu option or `/text manage-roles` to add users to kibitz or add a Co-ST. Use it again to remove users.
+* use the menu option or `/text set-status` to override player's death and vote token status
 
-## Storyteller
-### Town Square
-`(ST) start game!`: select to start the game with current players list. REQUIRED for in-game actions like nominations and voting. 
+**Reminders**
 
-†`(ST) create Nom thread`: creates the current day's nomination thread. Nominations can't be made without this first. 
+Use the menu option or `/text set-reminder`. Enter the reminder message ("Noms and whispers close") and the total duration when it ends in hours from now. Use the buttons that appear to choose when players get pinged. 
 
-†`(ST) manage roles`: adds the selected members to the kibitz channel, and removes the selected members currently in it. Does the same for Co-STs. 
+**Nomination Management**
 
-†`(ST) add/remove players`: to add a player, select them and the seat they should be added *after* (ex. if you want them in seat 8, select seat 7). To remove a player, don't select a seat number. *(This is meant for substituting players or Travellers - players should normally join on their own using `Join/Leave Game`)*
+* a vote history thread appears when players vote publicly, displaying all public votes
+* private votes get stored automatically. Use the `(ST) see votes` option to cleanly see all votes in your kibitz channel. `(ST) count votes` also shows you all private votes.
+* to count votes, enter the number of votes each player's vote counts for, seperated by a `;`
+    * Ex. `1;1;1;0;0;1` counts the first 3 players votes as a yes, the next two as a no, and the last one as a yes
+    * Ex. `-1;3;1` counts the first vote as -1, the second as 3, and the last as a normal yes (for use with characters like Bureaucrat, Banshee and Thief)
+ * special symbols:
+    * `-`: leaves the player's vote as-is on the public display. Use this to only count a few votes at a time.
+    * `?`: displays a `?` as the player's vote for use with characters like Organ Grinder.
+* `(ST) ping non-voters` pings all players who haven't publicly voted.
 
-†`(ST) set reminder`: set a reminder to ping the game role at hourly intervals. Total time is how long until the end of the timer. Use the buttons that appear to choose when the bot pings players. 
+## Ending
+* the ST should select the end game option in the menu once the game is complete. This removes all players' roles and the ST roles and deletes stored data.
+* re-run `/starttextgame` to run again!
 
-†`(ST) send to threads`: sends the given message to all ST threads. Markdown supported. 
-
-`(ST) send characters`: randomly assign the list of characters. Separate characters per line & use the official spelling. Select the channel to send the final list of characters to (kibitz, if you have it). Check the box to spoiler the name & image. This will work with non-official characters, though icons won't appear. 
-
-`(ST) end game`: deletes all data stored for the game, removes player & your ST role. Cannot be undone. 
-
-### Nominations
-`(ST) ping non-voters`: Sends a ping to all players who haven't voted on the selected nomination.
-
-`(ST) see votes`: see votes in a cleaner format than the count votes pop-up modal. Gives an option to send to a kibitz channel (or any other).
-
-`(ST) count votes`: lets you tally the votes for each nomination. Private votes will show up at the top of the display, if any. Public votes are the same as on the nomination. Format like so: `1;1;1;0` where each number is how many it counts for (ie. '1' for yes, '0' for no, other numbers for special characters like Banshee, Thief). Use `?` to represent secret votes (for Organ Grinder) or uncounted votes if you wish to count votes one by one.
-
-†a slash commnand shortcut exists for this action
-
+      
 
 
 
