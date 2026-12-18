@@ -80,6 +80,7 @@ You can optionally send characters with the bot. Select the `(ST) send character
 * characters are entered **per line**
 * use the official spelling to ensure the icon appears properly (ie. `Amnesiac` instead of `amne`)
 * select the spoiler checkbox to spoiler the character name and image.
+* characters are sent automatically **shuffled**
 
 ## Gameplay
 ### Players
