@@ -49,31 +49,10 @@ You will need `5` command slots open to run Text Town Square (the max is 100 for
 
 6. [Slash Command Shortcuts](https://yagpdb.xyz/cc/j4XLrAna1N)
 
-
-## 3) Creating a game
-I. Create a new channel for your text game. Also, create a channel for the kibitz if needed. (a private chat with spectators). **You can run as many games as you wish** (in separate channels)
-
-II. Create a role for the Storyteller, players, and kibitz members. This can be an existing role, as long as no other text game is using them. 
-
-III. Run the `/starttextgame` command to create the Town Square in the game channel. (remember, this command should be Mod or Admin only). 
-
-IV. Players can now join the game using the `Join Game` option from the dropdown menu. The ST should select the `(ST) start game` option when ready to begin.
-
-Players whisper by creating a thread through the dropdown menu, the `/text whisper` shortuct (if you added it), or the Discord private thread creator.
-
-Nominations are made through the `Nominate` dropdown option or the `/text nominate` shortcut (if you added it). 
-
-V. After the game is over, the ST should select the `(ST) end game` option to reset the game. 
-
 ### Notes
 * make sure the YAGPDB role is higher than all roles it needs to give
 * this uses the built-in database to store info. If you are storing anything using the database, make sure its User ID is not the same as the channel ID of any games you are running, otherwise items may be deleted. Any other values will not be affected.
-* most important guardrails are in-place, but you may see errors if an option was used incorrectly. Error messages are WIP.
-* a nomination thread needs to be created to be able to nominate (through the menus)
 * the end game commands deletes all database values related to the game & **cannot** be undone.
-
-### Changing Emojis
-The default emojis used are 🪦 (death shroud) and 🗳️ (vote token). To change this, fill out the emoji options in the `/starttextgame` command. You only need to do this **ONCE**, after which it will remember for all future games.
 
 ***
 # How to Use
