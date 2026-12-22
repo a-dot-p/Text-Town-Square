@@ -163,6 +163,7 @@ Total: **{{$tot}}**
 	{{$sp := index .Values 1}}
 	{{$channel := index (index .Values 2) 0}} 
 	{{$townSq := (dbGet $gc "townSq").Value}}
+    {{if not $townSq}} Please select the start game option first. {{return}} {{end}}
 	{{$threads := (dbGet $gc "stthreads").Value}}
 	{{if not (eq (len $threads) (len $chars))}} Character count does not match player count. {{return}} {{end}}
 	{{$i := 0}}
@@ -210,4 +211,14 @@ Total: **{{$tot}}**
 	{{end}}
 	{{sendMessage $kib (componentBuilder "container" (sdict "color" 13870849 "components"
     (componentBuilder "text" $pv "separator" true "text" $desc "separator" true "text" $fmt)))}} Sent.
+{{else if eq $I "timer"}}
+	{{$embed := index .Message.Embeds 0}}
+	{{$sdict := structToSdict $embed}}
+	{{$hrs := index .Values 0}}
+    {{$unix := add currentTime.Unix (mult $hrs 3600)}}
+   	{{$field := cslice (sdict "name" "Closes" "value" (printf "<t:%d:R>" $unix))}}
+    {{$sdict.Set "fields" $field}}
+    {{$edit := complexMessageEdit "embed" $sdict "content" .Message.Content}}
+	{{editMessage nil .Message.ID $edit}}
+    Done.
 {{end}}
