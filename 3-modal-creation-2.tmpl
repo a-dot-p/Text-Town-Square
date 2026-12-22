@@ -6,10 +6,6 @@
 {{if .Channel.IsThread}} {{$gc = .Channel.ParentID}} {{end}}
 {{$roles := (dbGet $gc "roleInfo").Value}}
 {{if .Values}}
-	{{if .StrippedID}} {{/* reminders log */}}
-		{{sendMessage (index .Values 0) (reReplace `\*Se.+` .Message.Content "")}} {{ephemeralResponse}} Sent!
-		{{return}}
-	{{end}}
 	{{$op = toInt64 (index .Values 0)}}
 	{{$TSmsg = .Message}}
 {{else if ($s := .StrippedID)}} {{/* BUTTONS */}}
@@ -29,13 +25,8 @@
 		{{$msg = printf "%s <t:%d:R>" $msg $futureTime}}
 		{{$pRole := $roles.pRole}}
 		{{$ccid := $roles.ccid}}
-		{{$data := sdict "msg" $msg "role" $pRole}}
-		{{$key := randInt 10000 100000}}
-		{{if eq (toInt64 $delayS) 0}} 	
-			{{execCC $ccid $gc $delayS $data}} 
- 		{{else}}
-			{{scheduleUniqueCC $ccid $gc $delayS $key $data}} 
-		{{end}}
+		{{$data := sdict "msg" $msg "role" $pRole "color" $roles.color}}
+		{{execCC $ccid $gc $delayS $data}} 
         {{$c.Set .CustomID (cbutton "label" "✔" "style" "success" "disabled" true)}}
         {{updateMessage $c}} {{return}}
 	{{else}}
@@ -48,8 +39,10 @@
 {{end}}
 {{$desc := (structToSdict (index $TSmsg.Embeds 0)).Description}}
 {{$isST := hasRole ($roles.Get "stRole")}}
-{{if and (not $isST) (in (cslice 12 17 18) $op)}}
+{{if and (not $isST) (in (cslice 12 17 18 20) $op)}}
 	{{ephemeralResponse}} You are not an ST. {{return}}
+{{else if and (not (hasRole $roles.pRole)) (not $isST)}}
+	{{ephemeralResponse}} You are not a player. {{return}}
 {{end}}
 {{if eq $op 10}} {{/*VOTE*/}}
 	{{$ti := ctextInput "custom_id" "voteTTS" "style" 1 "required" true "placeholder" "e.g. Yes if Bob votes"}}	
@@ -100,4 +93,9 @@
 	{{end}}
 	{{$msg = joinStr " " "Please vote on this nomination" $msg}}
 	{{sendResponse nil $msg}}
+{{else if eq $op 20}} {{/* NOM TIMER */}}
+	{{$ti := ctextInput "custom_id" "timer" "style" 1 "required" true}}	
+    {{$l := clabel "label" "Hours from now when nom closes" "component" $ti}}
+	{{$mb := modalBuilder "text2-timer" "Nomination Timer" $l}}
+	{{sendModal $mb}} 
 {{end}}
