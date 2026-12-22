@@ -14,8 +14,10 @@
 {{end}}
 
 {{$isST := hasRole ($roles.Get "stRole")}}
-{{if and (not $isST) (in (cslice 5 6 7 8 9 13 14 16) $op)}}
+{{if and (not $isST) (in (cslice 5 6 7 8 9 13 14 16 19) $op)}}
 	{{ephemeralResponse}} You are not an ST. {{return}}
+{{else if and (not (hasRole $roles.pRole)) (not (eq $op 4)) (not $isST)}}
+	{{ephemeralResponse}} You are not a player. {{return}}
 {{end}}
 {{$desc := (structToSdict (index $TSmsg.Embeds 0)).Description}}
 {{if eq $op 1}} {{/*NOMINATE*/}}
@@ -59,19 +61,19 @@
 	{{$ti2 := ctextInput "custom_id" "cname" "style" 1}}
 	{{$l1 := clabel "label" "Nomination Thread Name" "component" $ti}}
 	{{$l2 := clabel "label" "Edit Channel Name" "component" $ti2}}
-	{{$mb := modalBuilder "text-threadNom" "Nominate" $l1 $l2}}
+	{{$mb := modalBuilder "text-threadNom" "Start Day" $l1 $l2}}
 	{{sendModal $mb}}
 {{else if eq $op 6}} {{/* KIBITZ/CO-ST */}}
 	{{$menu := cmenu "type" "user" "custom_id" "kib" "max_values" 10}}	
 	{{$menu2 := cmenu "type" "user" "custom_id" "cost"}}	
 	{{$l1 := clabel "label" "KIBITZ: who to add or remove (up to 10)" "component" $menu}}
 	{{$l2 := clabel "label" "CO-ST: who to add or remove" "component" $menu2}}
-	{{$mb := modalBuilder "text2-kibitz" "Add/Remove Kibitz" $l1 $l2}}
+	{{$mb := modalBuilder "text2-kibitz" "Manage Roles" $l1 $l2}}
 	{{sendModal $mb}}
 {{else if eq $op 7}} {{/* SET REMINDER */}}
 	{{$ti := ctextInput "custom_id" "srm" "style" 1 "required" true "placeholder" "e.g. Noms & whispers close"}}
 	{{$ti2 := ctextInput "custom_id" "srt" "style" 1 "required" true "placeholder" "e.g. 24"}}	
-    {{$l := clabel "label" "Remind message" "component" $ti}}
+    {{$l := clabel "label" "Remind message" "component" $ti "description" "do not put numbers in the message below"}}
     {{$l2 := clabel "label" "Total duration (hours)" "component" $ti2}}	
 	{{$mb := modalBuilder "text2-setreminder" "Set Player Reminder" $l $l2}}
 	{{sendModal $mb}}
@@ -127,5 +129,10 @@
 	{{$l3 := clabel "label" "Seat to add user AFTER" "component" $menu "description" "if removing, leave blank"}}
 	{{$mb := modalBuilder "text-addremove" "Add/Remove" $l1 $l2 $l3}}
 	{{sendModal $mb}}
+{{else if eq $op 19}} {{/* COLOR */}}
+	{{$col := ccolorPicker "custom_id" "bar"}}
+    {{$l := clabel "label" "Hex Code" "component" $col}}
+    {{$mb := modalBuilder "text-color" "Color" $l}}
+    {{sendModal $mb}}
 {{end}}
 {{dbSet $gc "modalsCCID" .CCID}}
