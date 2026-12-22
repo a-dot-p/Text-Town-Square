@@ -69,6 +69,7 @@
 	The game has started with the above players.
 	{{dbSet $gc "townSq" $townSq}}
 {{else if eq $I "threadNom"}}
+	{{if $sdict.Fields}} Please select the start game option first. {{return}} {{end}}
 	{{$name := index .Values 0}}
 	{{$cname := index .Values 1}}
 	{{$threadNoms := createThread $gc nil $name}} {{addThreadMember $threadNoms.ID .User}}
@@ -106,6 +107,8 @@
           "emoji" (sdict "id" "1582792258648932503"))
         (sdict "label" "Edit Nomination" "value" "11" "description" "add a defense or edit accusation"
           "emoji" (sdict "id" "1582793480877506561"))
+        (sdict "label" "(ST) add/edit timer" "value" "20" "description" "add countdown when nom closes"
+          "emoji" (sdict "id" "1584624161173536788"))
         (sdict "label" "(ST) see votes" "value" "17" "description" "see all votes (including private)"
           "emoji" (sdict "id" "1582793963251961856"))
         (sdict "label" "(ST) ping non-voters" "value" "18" "description" "ping players who haven't voted"
@@ -113,7 +116,7 @@
         (sdict "label" "(ST) count votes" "value" "12" "description" "count votes & finalize nomination"
           "emoji" (sdict "id" "1582794917879611412")))}}
     {{$menu := cmenu "type" "text" "placeholder" "Choose an action" "options" $opts "custom_id" "text2Buttons" "min_values" 0 }}
-    {{$embed := (cembed "title" "Votes" "description" $votes "color" 13870849 "author" (sdict "icon_url" (.User.AvatarURL "256") "name" .Member.Nick)
+    {{$embed := (cembed "title" "Votes" "description" $votes "color" $roles.color "author" (sdict "icon_url" (.User.AvatarURL "256") "name" .User.Globalname)
         "thumbnail" (sdict "url" $nomineeURL))}}
     {{sendMessageNoEscape $nomThread (complexMessage
     "content" (printf "<@&%s>\n<@%s> nominates <@%s>!\n\n**Accusation:** %s\n\n**Defense:** ..." $textRole $uid $nomineeID $accu) "menus" $menu "embed" $embed)}}
@@ -149,13 +152,13 @@
     {{$ping := index .Values 1}}
 	{{$threads := (dbGet $gc "stthreads").Value}}
     {{$pic := .User.AvatarURL "256"}}
-    {{$name := .Member.Nick}}
+    {{$name := .User.Globalname}}
 	{{range $players, $tID := $threads}}
 		{{openThread (toInt64 $tID)}}
         {{$content := ""}}
        	{{if $ping}} {{$content = printf "<@%s>" $players}} {{end}}
         {{sendMessage $tID (complexMessage "content" $content "embed" (cembed "author" (sdict "name" $name
-		"icon_url" $pic) "description" $msg "color" 13870849))}}
+		"icon_url" $pic) "description" $msg "color" $roles.color))}}
 	{{end}}
 	Sent message to all ST threads. {{return}}
 {{else if eq $I "addremove"}}
@@ -218,6 +221,12 @@
 	{{dbSet $gc "townSq" $newTS}}
 	{{dbSet $gc "stthreads" $threads}}
 	Done.
+{{else if eq $I "color"}}
+	{{$col := index .Values 0}}
+	{{$sdict.Set "color" $col}}
+    {{$roles.Set "color" $col}}
+    {{dbSet $gc "roleInfo" $roles}}
+    Done.
 {{end}}
 {{$sdict.Set "description" $desc}}
 {{$msg := complexMessageEdit "embed" $sdict}}
