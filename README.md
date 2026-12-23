@@ -99,6 +99,7 @@ You can optionally send characters with the bot. Select the `(ST) send character
 * use the menu option or `/text start-game-day` to create the daily nom thread and optionally edit the game channel's name.
 * use the menu option or `/text manage-roles` to add users to kibitz or add a Co-ST. Use it again to remove users.
 * use the menu option or `/text set-status` to override player's death and vote token status
+* use the `(ST) change color` menu option to change color of the bot messages (only for future messages)
 
 **Reminders**
 
@@ -115,6 +116,7 @@ Use the menu option or `/text set-reminder`. Enter the reminder message ("Noms a
     * `-`: leaves the player's vote as-is on the public display. Use this to only count a few votes at a time.
     * `?`: displays a `?` as the player's vote for use with characters like Organ Grinder.
 * `(ST) ping non-voters` pings all players who haven't publicly voted.
+* `(ST) add/edit nom timer` adds a countdown display on the nomination (visual only)
 
 **Travellers and Substitutions**
 
