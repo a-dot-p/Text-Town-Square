@@ -48,6 +48,8 @@ You will need `5` command slots open to run Text Town Square (the max is 100 for
 *Optional*
 
 6. [Slash Command Shortcuts](https://yagpdb.xyz/cc/j4XLrAna1N)
+7. [Instructions Guide](https://yagpdb.xyz/cc/qdqYr7t0Fh)
+    * Use `-guide` to display instructions on how to use a bot, ideally in a permanent view-only channel. You can delete this command after sending.
 
 ### Notes
 * make sure the YAGPDB role is higher than all roles it needs to give
