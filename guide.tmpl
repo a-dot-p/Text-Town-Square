@@ -1,0 +1,172 @@
+{{ sendMessage nil (componentBuilder
+	"container" (sdict
+		"color" 13870593
+		"components" (componentBuilder
+			"text" "# Before the Game"
+			"collapsible" (sdict
+				"items" (cslice
+					(sdict
+						"label" "Setup"
+						"components" (componentBuilder
+							"text" "### Run the `/starttextgame` command\nOptions Explanation\n* `game-channel`: this is the main channel where the text game takes place and all subthreads are created.\n* `st-role`, `player-role`, `kibitz-role`: respective Discord roles for the Storyteller, players, and spectators. These should be unique for this game, if you have multiple games running at once\n* `storyteller`, `script-name`: the Storyteller & the name of the script being run\n* `player-count`: the desired player count, which can be adjusted later if needed.\n* `shroud-emoji`, `vote-token-emoji`: enter an emoji (custom emojis allowed) to replace the default shroud (🪦) and vote token (🗳️) emojis. **You only need to enter this once** after which it is stored for all future games."
+						)
+					)
+					(sdict
+						"label" "Recruiting"
+						"components" (componentBuilder
+							"text" `* players join the game by selecting **<:join:1582778543220334762> Join/Leave Game** from the dropdown menu. The player gets the player role, and a Storyteller thread is created for all night actions.
+  * the order of seats is **in Grimoire order**
+  * the name entered will be your game nickname
+  * to leave, use the same option and enter the seat you are in
+* the Storyteller should select **<:start:1582786528709447690> start game!** when recruiting is over. Empty seats are automatically removed.
+  * players can't join on their own after this
+  * pressing start is **needed** to run further commands`
+						)
+					)
+					(sdict
+						"label" "Sending Characters"
+						"description" "(optional)"
+						"components" (componentBuilder
+							"text" "You can optionally send characters with the bot. Select the **<:sendchars:1582792895088295938> send characters** option from the dropdown menu and enter the characters as instructed.\n* characters are entered **per line**\n* use the official spelling to ensure the icon appears properly (ie. `Amnesiac` instead of `amne`)\n* select the spoiler checkbox to spoiler the character name and image.\n* select a channel to send a list of all players' characters (a private spectator-only one if you have one works)\n* characters are sent automatically **shuffled**"
+						)
+					)
+				)
+			)
+		)
+	)
+) }}
+
+{{ sendMessage nil (componentBuilder
+	"container" (sdict
+		"color" 13870593
+		"components" (componentBuilder
+			"text" "# Players"
+			"collapsible" (sdict
+				"items" (cslice
+					(sdict
+						"label" "Whispering"
+						"components" (componentBuilder
+							"text" `Use **<:whisper:1582778980577054880> Whisper** to create a private whisper thread between you & the specified members. 
+
+The thread name is defaulted to the players' display names unless specified.`
+						)
+					)
+					(sdict
+						"label" "Nominating"
+						"components" (componentBuilder
+							"text" `Use **<:nom:1582779912362786858> Nominate**
+* accusation: displays the given accusation on the nomination message`
+						)
+					)
+					(sdict
+						"label" "Voting"
+						"components" (componentBuilder
+							"text" `Vote for a particular nom using **<:vote:1582792258648932503> Vote**
+* public: if the checkbox isn't selected your vote will display on the nom and in the vote history thread.
+* private: if selected, this *won't* be displayed. A button will appear for you to send to your ST thread for your own recordkeeping.`
+						)
+					)
+					(sdict
+						"label" "Shrouds & Vote Tokens"
+						"components" (componentBuilder
+							"text" `Players can set themselves as dead and remove their own vote token ("ghost vote"). Use **<:setstatus:1582783383027851456> Set Status**
+
+The ST can override this if needed`
+						)
+					)
+				)
+			)
+		)
+	)
+) }}
+{{ sendMessage nil (componentBuilder
+	"container" (sdict
+		"color" 13870593
+		"components" (componentBuilder
+			"text" "# Storyteller"
+			"collapsible" (sdict
+				"items" (cslice
+					(sdict
+						"label" "Threads"
+						"components" (componentBuilder
+							"text" `Use ST threads automatically created to run night actions.
+* the **<:sendtothreads:1582789984182865940> send to threads** option lets you message all threads at once. Select ping player to alert them.
+`
+						)
+					)
+					(sdict
+						"label" "Reminders"
+						"components" (componentBuilder
+							"text" "**<:setrem:1582789309902364883> set reminders** lets you ping players at intervals.\n* the message set is the same for all reminders.\n* the duration set is how long until time ends\n* use the buttons that appear to select when players get pinged\n\nEx. To set a day length of 24h for nominations and whispers, set the message to `Noms & whispers close` and the duration to `24`. "
+						)
+					)
+					(sdict
+						"label" "Co-STs and Kibitzers"
+						"components" (componentBuilder
+							"text" `Use **<:roles:1582787765957955665> manage roles** to add users to kibitz or add a Co-ST.
+* if players already have a kibitz or co-st role, use this to remove it from them`
+						)
+					)
+					(sdict
+						"label" "Travellers and Substitutions"
+						"components" (componentBuilder
+							"text" `Use **<:addrmv:1582788362660618240> add/remove players** to change town square after the game starts for travellers or subbing a player.
+* don't use this to add players normally, they should join on their own during recruiting
+`
+						)
+					)
+				)
+			)
+		)
+	)
+) }}
+{{ sendMessage nil (componentBuilder
+	"container" (sdict
+		"color" 13870593
+		"components" (componentBuilder
+			"text" `# Storyteller 
+(cont. )`
+			"collapsible" (sdict
+				"items" (cslice
+					(sdict
+						"label" "Nominations"
+						"components" (componentBuilder
+							"text" `**<:day:1582786960160981022> start game day** lets you create a nom thread and optionally change the channel name.
+* the nom thread used will be the latest one created
+
+**<:nomtimer:1584624161173536788> add/edit timer** displays a countdown timer on a nom. This is visual only, and doesn't affect players being able to vote.
+
+** <:pingnonvoters:1582796788665155714> ping non-voters** pings anyone who hasn't *publicly* voted on a nom.
+
+A vote history thread is automatically made that displays all *public* votes and is accessible to all players. 
+`
+						)
+					)
+					(sdict
+						"label" "Counting Votes"
+						"components" (componentBuilder
+							"text" "Use **<:seevotes:1582793963251961856> see votes** to send the public and private votes list to kibitz.\n\nUse **<:countvotes:1582794917879611412> count votes** when ready.\n* enter the number of votes each player's vote counts for, seperated by a `;`\n* Ex. `1;1;1;0;0;1` counts the first 3 players votes as a yes, the next two as a no, and the last one as a yes\n* Ex. `-1;3;1` counts the first vote as -1, the second as 3, and the last as a normal yes (for use with characters like Bureaucrat, Banshee and Thief)\n * special symbols:\n    * `-`: leaves the player's vote as-is on the public display. Use this to only count a few votes at a time.\n	* `?`: displays a `?` as the player's vote for use with characters like Organ Grinder."
+						)
+					)
+					(sdict
+						"label" "Ending the Game"
+						"components" (componentBuilder
+							"text" `Run **<:end:1582786394001121404> end game** when everything is over to remove all game roles from players.
+
+This cannot be undone so only use it when done.`
+						)
+					)
+				)
+			)
+		)
+	)
+) }}
+{{ sendMessage nil (componentBuilder
+	"container" (sdict
+		"color" 13870593
+		"components" (componentBuilder
+			"text" "# Slash Commands\n\nIf you have them, some of the menu actions are available through slash commands.\n\n**Players**\n`/text whisper`\n`/text nominate`\n`/text set-status`\n\n**Storyteller**\n`/text start-game-day`\n`/text manage-roles`\n`/text set-reminder`\n`/text send-to-threads`"
+		)
+	)
+) }}
+{{deleteTrigger 0}}
